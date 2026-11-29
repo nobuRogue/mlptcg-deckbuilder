@@ -59,6 +59,20 @@ if (unchecked.length) {
   console.warn(`⚠ 日常マーク未確認のシーン（画像を確認して overrides.json に登録してください）: ${unchecked.join(', ')}`)
 }
 
+// 誤り訂正（recordFixes）の対象レコードが公式側で変わっていないか確認する
+const byRecord = new Map(cards.map((c) => [c.recordId, c]))
+const staleFixes = overrides.recordFixes.filter((f) => {
+  const c = byRecord.get(f.recordId)
+  return !c || Object.entries(f.official).some(([k, v]) => c[k] !== v)
+})
+if (staleFixes.length) {
+  console.warn(
+    `⚠ 公式データが変わったため適用されない recordFixes（公式側で直ったなら overrides.json から削除してください）: recordId ${staleFixes
+      .map((f) => f.recordId)
+      .join(', ')}`,
+  )
+}
+
 await mkdir(new URL('.', OUT_FILE), { recursive: true })
 await writeFile(
   OUT_FILE,

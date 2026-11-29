@@ -1,10 +1,25 @@
 {
  "$comment": "公式データに無い情報を手で補う。カードナンバーは先頭の※なし。dailyCardNos: カード画像に「日常」マークがあるのに公式データのキーワードに「日常」が無いカード。nonDailyCardNos: カード画像で「日常」マークが無いことを確認したシーン。どちらにも無いシーンは fetch-cards で警告する。",
  "$verified": "2026-10-05 シーン全20種の画像を目視確認。BP03-ER02 ナイトメアナイト市場のみ日常マークなし（2026-10-06 訂正）。BP03-ER01 は公式キーワードに日常あり",
+ "$recordFixesComment": "recordFixes: 公式データの値がカード画像の印字と違うレコードの訂正（recordId ごと）。official の値がすべて公式データの現在値と一致するときだけ fix の値で置き換える（一致しなければ公式側で直ったとみなす）。id を直すと cardNo も合わせて直る。2026-11-29 カード画像を目視確認。PR01〜PR06 の効果なし版（recordId 15〜20）は効果なしで正しい",
  "dailyCardNos": [
   "SD01-ER01", "SD01-ER02", "SD01-ER03", "SD01-ER04", "SD01-ER05", "SD01-ER06",
   "SD01-ER07", "SD01-ER08", "SD01-ER09", "SD01-ER10", "SD01-ER11", "SD01-ER12",
   "BP02-ER01", "BP02-ER02", "BP02-ER03", "BP02-ER04", "BP02-ER05", "BP02-ER06"
  ],
- "nonDailyCardNos": ["BP03-ER02"]
+ "nonDailyCardNos": ["BP03-ER02"],
+ "recordFixes": [
+  { "recordId": "220", "official": { "id": "PR01" }, "fix": { "id": "※SD01-CR01" } },
+  { "recordId": "221", "official": { "id": "PR02", "idea": 5 }, "fix": { "id": "※SD01-CR02", "idea": 6 } },
+  { "recordId": "222", "official": { "id": "PR03" }, "fix": { "id": "※SD01-CR03" } },
+  { "recordId": "223", "official": { "id": "PR04" }, "fix": { "id": "※SD01-CR04" } },
+  { "recordId": "224", "official": { "id": "PR05" }, "fix": { "id": "※SD01-CR05" } },
+  { "recordId": "225", "official": { "id": "PR06" }, "fix": { "id": "※SD01-CR06" } },
+  { "recordId": "420", "official": { "id": "※SD01-CR01" }, "fix": { "id": "※BP01-CR01" } },
+  { "recordId": "423", "official": { "id": "※SD01-CR02" }, "fix": { "id": "※BP01-CR02" } },
+  { "recordId": "421", "official": { "id": "※SD01-CR03" }, "fix": { "id": "※BP01-CR03" } },
+  { "recordId": "422", "official": { "id": "※SD01-CR04" }, "fix": { "id": "※BP01-CR04" } },
+  { "recordId": "419", "official": { "id": "※SD01-CR05" }, "fix": { "id": "※BP01-CR05" } },
+  { "recordId": "418", "official": { "id": "※SD01-CR06" }, "fix": { "id": "※BP01-CR06" } }
+ ]
 }

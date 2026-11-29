@@ -151,6 +151,22 @@ describe('実データ', () => {
     for (const t of tokens) expect(canAdd(t, {}, cardById)).toBe(false)
   })
 
+  it('公式データの誤りを訂正する（画像の印字に合わせる）', () => {
+    expect(cardById.get('420')!.id).toBe('※BP01-CR01')
+    expect(cardById.get('223')!.cardNo).toBe('SD01-CR04')
+    // 訂正後は同じカードナンバーの版で枚数をまとめて数える
+    const bp01cr01 = cardById.get('227')!
+    expect(canAdd(bp01cr01, { '420': 4 }, cardById)).toBe(false)
+    expect(canAdd(cardById.get('151')!, { '420': 4 }, cardById)).toBe(true)
+    // 同じカードナンバーならコスト・アイデア・効果は同じ（効果文は言い回しが版で少し違うため書き出しだけ比べる）
+    const norm = (s: string) => s.normalize('NFKC').replace(/\s/g, '').slice(0, 20)
+    for (const rid of ['220', '221', '222', '223', '224', '225', '418', '419', '420', '421', '422', '423']) {
+      const c = cardById.get(rid)!
+      const base = cards.find((v) => v.cardNo === c.cardNo && !v.id.startsWith('※'))!
+      expect([c.harmony, c.idea, norm(c.effect)]).toEqual([base.harmony, base.idea, norm(base.effect)])
+    }
+  })
+
   it('全ストーリーにタイトルと段階がある', () => {
     for (const c of cards.filter((c) => c.type === 'ストーリー')) {
       expect(c.storyTitle).toBeTruthy()
