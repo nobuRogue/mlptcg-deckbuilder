@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type Card, cardById, cards } from './cards'
+import { type Card, cardById, cards, isDaily } from './cards'
 import { type DeckCards, canAdd, decodeDeck, encodeDeck, harmonyDistribution, validate } from './deck'
 
 const mk = (rid: string, over: Partial<Card>): Card => ({
@@ -127,8 +127,9 @@ describe('実データ', () => {
     expect(canAdd(plaza, { [plaza.recordId]: 4 }, cardById)).toBe(true)
   })
 
-  it('ナイトメアナイト市場以外の現行シーンは日常（画像で確認済み）で、5枚目も追加できる', () => {
-    const scenes = cards.filter((c) => c.type === 'シーン' && c.cardNo !== 'BP03-ER02')
+  it('日常マークなしと確認したシーン以外は日常（画像で確認済み）で、5枚目も追加できる', () => {
+    const nonDaily = new Set(['BP03-ER02', 'BP04-ER03', 'BP04-ER04', 'BP04-ER05', 'BP04-ER06'])
+    const scenes = cards.filter((c) => c.type === 'シーン' && !nonDaily.has(c.cardNo))
     expect(scenes.length).toBeGreaterThan(0)
     for (const s of scenes) expect(canAdd(s, { [s.recordId]: 4 }, cardById)).toBe(true)
   })
@@ -165,6 +166,19 @@ describe('実データ', () => {
       const base = cards.find((v) => v.cardNo === c.cardNo && !v.id.startsWith('※'))!
       expect([c.harmony, c.idea, norm(c.effect)]).toEqual([base.harmony, base.idea, norm(base.effect)])
     }
+  })
+
+  it('第4弾: 日常マーク・キーワード・効果文の訂正', () => {
+    const scene = (no: string) => cards.find((c) => c.cardNo === no)!
+    expect(isDaily(scene('BP04-ER01'))).toBe(true)
+    expect(isDaily(scene('BP04-ER03'))).toBe(false)
+    // キーワードが改行区切りになった
+    expect(cardById.get('814')!.keywords).toEqual(['ハースウォーミングイブ', 'ユニコーン', 'トワイライト・スパークル'])
+    // キーワードの無いカードに入っている検索用文字列は除く
+    const bp04 = cards.filter((c) => c.cardNo.startsWith('BP04'))
+    expect(bp04.filter((c) => c.keywords.some((k) => k.includes('メリーメリーキャンタロット')))).toEqual([])
+    // ※BP04-ER03 の効果文は BP04-ER03 と同じプレゼント（公式データでは BP04-ER04 の文になっている）
+    for (const rid of ['946', '947']) expect(cardById.get(rid)!.effect).toBe(cardById.get('938')!.effect)
   })
 
   it('全ストーリーにタイトルと段階がある', () => {

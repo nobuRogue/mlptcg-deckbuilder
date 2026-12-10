@@ -15,6 +15,14 @@ const raw = JSON.parse(m[1])?.props?.pageProps?.site?.cards
 if (!Array.isArray(raw)) throw new Error('cards 配列が見つかりません。')
 
 const toNum = (v) => (v === '' || v == null ? null : Number(v))
+const overrides = JSON.parse(await readFile(new URL('../src/data/overrides.json', import.meta.url), 'utf8'))
+
+// キーワードの区切りは「/」（第3弾まで）・改行・全角スペース（第4弾から）。
+// 第4弾では、キーワードの無いカードに「名前 種別 シリーズ 収録」の検索用文字列（名前は表記揺れあり）が入っているので空として扱う。
+function parseKeywords(c) {
+  if (!c.keyword || c.keyword.endsWith(` ${c.type} ${c.series} ${c.subSeries}`)) return []
+  return c.keyword.split(/[/\r\n　]+/).map((s) => s.trim()).filter(Boolean)
+}
 
 const cards = raw
   .filter((c) => c.published)
@@ -31,13 +39,14 @@ const cards = raw
       type: c.type,
       harmony: toNum(c.harmony),
       idea: toNum(c.idea),
-      keywords: c.keyword ? c.keyword.split('/').map((s) => s.trim()).filter(Boolean) : [],
+      keywords: parseKeywords(c),
       effect: (c.effect ?? '').replace(/\r\n?/g, '\n'),
     }
     if (c.type === 'ストーリー') {
       card.storyTitle = c.name.split('——')[0].trim()
+      // 第4弾から公式データにステージマークが無いので、画像で確認した overrides.json の storyStages で補う
       const stage = c.keyword.match(/ステージマーク\s*(\d)/)
-      card.storyStage = stage ? Number(stage[1]) : null
+      card.storyStage = stage ? Number(stage[1]) : (overrides.storyStages[card.cardNo] ?? null)
     }
     return card
   })
@@ -48,7 +57,6 @@ if (ids.size !== cards.length) throw new Error('recordId が重複していま�
 
 // 日常マークの確認漏れ検出: 公式キーワードにも overrides にも無いシーンは、画像で日常マークを確認して
 // overrides.json の dailyCardNos（日常）か nonDailyCardNos（日常でない）に登録する
-const overrides = JSON.parse(await readFile(new URL('../src/data/overrides.json', import.meta.url), 'utf8'))
 const known = new Set([...overrides.dailyCardNos, ...overrides.nonDailyCardNos])
 const unchecked = [
   ...new Set(
@@ -57,6 +65,11 @@ const unchecked = [
 ]
 if (unchecked.length) {
   console.warn(`⚠ 日常マーク未確認のシーン（画像を確認して overrides.json に登録してください）: ${unchecked.join(', ')}`)
+}
+
+const noStage = cards.filter((c) => c.type === 'ストーリー' && c.storyStage == null).map((c) => c.id)
+if (noStage.length) {
+  console.warn(`⚠ ステージ不明のストーリー（画像を確認して overrides.json の storyStages に登録してください）: ${noStage.join(', ')}`)
 }
 
 // 誤り訂正（recordFixes）の対象レコードが公式側で変わっていないか確認する

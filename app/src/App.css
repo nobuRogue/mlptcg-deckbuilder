@@ -876,6 +876,19 @@ header h1 {
   white-space: normal;
 }
 
+/* 効果文中のトークン名（@トワイライトのプレゼント@ など）。カード画像では青い札で表示される */
+.fx-token {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #2f5fb3;
+  color: #fff;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
 .note {
   margin: 8px 0;
   font-size: 13px;
