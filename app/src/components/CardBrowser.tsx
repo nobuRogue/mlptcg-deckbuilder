@@ -28,7 +28,8 @@ export function CardBrowser({ countOf, onAdd, onShow }: Props) {
       if (rarity && c.rarity.replace('※', '') !== rarity) return false
       if (harmony && c.harmony !== Number(harmony)) return false
       if (idea && c.idea !== Number(idea)) return false
-      if (!showParallel && c.rarity.includes('※')) return false
+      // ※版はカードナンバーの先頭の※で判定する（PR配布の※版などはレアリティに※が付いていない）
+      if (!showParallel && c.id.startsWith('※')) return false
       if (words.length) {
         const hay = [c.name, c.id, c.effect, ...c.keywords].join(' ').toLowerCase()
         if (!words.every((w) => hay.includes(w))) return false
